@@ -1,0 +1,83 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  tests:
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        python: ['3.10', '3.11', '3.12']
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python }}
+
+      - name: Installer
+        run: pip install -e ".[dev]"
+
+      - name: Tests
+        run: python -m pytest
+
+      - name: Vérifier que le jeu d'évaluation est valide
+        run: |
+          python - <<'PY'
+          from rag_bench.jeu import charger
+          jeu = charger("jeux/evaluation-docurag.json")
+          print(f"{jeu.nom} : {jeu.taille} questions, {len(jeu.hors_corpus)} hors corpus")
+          PY
+
+  campagne:
+    # Campagne de bout en bout : DocuRAG est démarré, puis mesuré.
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/checkout@v4
+        with:
+          repository: Djomnang8/docurag
+          path: docurag
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Installer DocuRAG
+        working-directory: docurag/serveur
+        run: npm ci
+
+      - name: Indexer le corpus
+        working-directory: docurag/serveur
+        run: npm run ingestion
+
+      - name: Démarrer l'API
+        working-directory: docurag/serveur
+        run: |
+          npm run dev &
+          for i in $(seq 1 60); do
+            curl -sf http://localhost:8300/api/sante && break
+            sleep 2
+          done
+
+      - name: Installer rag-bench
+        run: pip install -e .
+
+      - name: Campagne d'évaluation
+        run: rag-bench --html rapport.html --json resultats.json --minimum-mrr 0.75
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: rapport-rag-bench
+          path: |
+            rapport.html
+            resultats.json

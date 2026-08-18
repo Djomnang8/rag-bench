@@ -1,0 +1,38 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "rag-bench"
+version = "1.0.0"
+description = "Banc d'evaluation d'un systeme RAG : recuperation, ancrage, refus hors corpus, latence."
+readme = "README.md"
+requires-python = ">=3.10"
+license = { text = "MIT" }
+authors = [{ name = "Emmanuella Joyce Djomnang", email = "joycedjomnang@gmail.com" }]
+keywords = ["rag", "evaluation", "retrieval", "llm", "benchmark", "ia"]
+classifiers = [
+  "Development Status :: 4 - Beta",
+  "Environment :: Console",
+  "Intended Audience :: Developers",
+  "License :: OSI Approved :: MIT License",
+  "Programming Language :: Python :: 3",
+]
+# Aucune dependance : bibliotheque standard uniquement.
+dependencies = []
+
+[project.optional-dependencies]
+dev = ["pytest>=8.0"]
+
+[project.scripts]
+rag-bench = "rag_bench.cli:main"
+
+[project.urls]
+Source = "https://github.com/Djomnang8/rag-bench"
+
+[tool.setuptools]
+packages = ["rag_bench"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-q"

@@ -1,0 +1,172 @@
+{
+  "nom": "Corpus documentaire DocuRAG",
+  "description": "Jeu d'évaluation construit à la main sur les six documents du corpus de démonstration de DocuRAG. Chaque question porte la source attendue et les termes qui doivent figurer dans le passage retrouvé.",
+  "questions": [
+    {
+      "id": "Q01",
+      "question": "À combien est plafonné le cumul des pénalités de retard sur un mois ?",
+      "document": "contrat-maintenance-CT-2024-118.md",
+      "termes_attendus": ["15", "plafonn"],
+      "reponse_attendue": "15 % de la redevance mensuelle"
+    },
+    {
+      "id": "Q02",
+      "question": "Quelle pénalité s'applique par heure sur un incident bloquant ?",
+      "document": "contrat-maintenance-CT-2024-118.md",
+      "termes_attendus": ["2", "bloquant"],
+      "reponse_attendue": "2 % de la redevance mensuelle par heure entamée"
+    },
+    {
+      "id": "Q03",
+      "question": "Quel est le montant de la redevance mensuelle du contrat ?",
+      "document": "contrat-maintenance-CT-2024-118.md",
+      "termes_attendus": ["1 850 000", "redevance"],
+      "reponse_attendue": "1 850 000 FCFA hors taxes"
+    },
+    {
+      "id": "Q04",
+      "question": "Quel est le délai de rétablissement pour un incident majeur ?",
+      "document": "contrat-maintenance-CT-2024-118.md",
+      "termes_attendus": ["Majeure", "1 jour"],
+      "reponse_attendue": "un jour ouvré"
+    },
+    {
+      "id": "Q05",
+      "question": "Quel préavis faut-il pour dénoncer le contrat CT-2024-118 ?",
+      "document": "contrat-maintenance-CT-2024-118.md",
+      "termes_attendus": ["trois mois", "dénonciation"],
+      "reponse_attendue": "trois mois avant l'échéance"
+    },
+    {
+      "id": "Q06",
+      "question": "Combien de jours de télétravail par semaine sont autorisés ?",
+      "document": "politique-conges.md",
+      "termes_attendus": ["trois jours", "télétravail"],
+      "reponse_attendue": "trois jours par semaine"
+    },
+    {
+      "id": "Q07",
+      "question": "Combien de jours de congés payés sont acquis par mois de travail ?",
+      "document": "politique-conges.md",
+      "termes_attendus": ["1,5 jour", "congé"],
+      "reponse_attendue": "1,5 jour ouvrable par mois"
+    },
+    {
+      "id": "Q08",
+      "question": "Combien de jours de congé sont accordés pour un mariage ?",
+      "document": "politique-conges.md",
+      "termes_attendus": ["Mariage", "4"],
+      "reponse_attendue": "quatre jours ouvrables"
+    },
+    {
+      "id": "Q09",
+      "question": "Dans quel délai faut-il transmettre un arrêt de travail ?",
+      "document": "politique-conges.md",
+      "termes_attendus": ["quarante-huit heures", "arrêt"],
+      "reponse_attendue": "quarante-huit heures"
+    },
+    {
+      "id": "Q10",
+      "question": "Combien de jours de congés peut-on reporter sur l'année suivante ?",
+      "document": "politique-conges.md",
+      "termes_attendus": ["cinq", "report"],
+      "reponse_attendue": "cinq jours, à consommer avant le 31 mars"
+    },
+    {
+      "id": "Q11",
+      "question": "À partir de quel montant faut-il trois devis ?",
+      "document": "procedure-achats.md",
+      "termes_attendus": ["1 000 000", "trois devis"],
+      "reponse_attendue": "1 000 000 FCFA hors taxes"
+    },
+    {
+      "id": "Q12",
+      "question": "Qui valide une commande de 3 millions de francs ?",
+      "document": "procedure-achats.md",
+      "termes_attendus": ["Directeur général", "5 000 000"],
+      "reponse_attendue": "le directeur général"
+    },
+    {
+      "id": "Q13",
+      "question": "Quel est le plafond d'une dépense engagée en urgence ?",
+      "document": "procedure-achats.md",
+      "termes_attendus": ["500 000", "urgence"],
+      "reponse_attendue": "500 000 FCFA hors taxes"
+    },
+    {
+      "id": "Q14",
+      "question": "Quel est le délai de paiement accordé aux fournisseurs ?",
+      "document": "procedure-achats.md",
+      "termes_attendus": ["quarante-cinq jours", "fournisseurs"],
+      "reponse_attendue": "quarante-cinq jours fin de mois"
+    },
+    {
+      "id": "Q15",
+      "question": "Quelle est la longueur minimale d'un mot de passe ?",
+      "document": "charte-securite-informatique.md",
+      "termes_attendus": ["quatorze", "mot de passe"],
+      "reponse_attendue": "quatorze caractères"
+    },
+    {
+      "id": "Q16",
+      "question": "Combien de temps les sauvegardes sont-elles conservées ?",
+      "document": "charte-securite-informatique.md",
+      "termes_attendus": ["trente jours", "sauvegard"],
+      "reponse_attendue": "trente jours, et un an pour la copie hebdomadaire"
+    },
+    {
+      "id": "Q17",
+      "question": "Que faire si une clé d'API a été exposée par erreur ?",
+      "document": "charte-securite-informatique.md",
+      "termes_attendus": ["révoqué", "compromis"],
+      "reponse_attendue": "la considérer comme compromise, la révoquer et la remplacer"
+    },
+    {
+      "id": "Q18",
+      "question": "Quel taux de TVA s'applique aux prestations ?",
+      "document": "conditions-generales-vente.md",
+      "termes_attendus": ["19,25", "valeur ajoutée"],
+      "reponse_attendue": "19,25 %"
+    },
+    {
+      "id": "Q19",
+      "question": "Quelles pénalités s'appliquent à une facture client payée en retard ?",
+      "document": "conditions-generales-vente.md",
+      "termes_attendus": ["1,5 %", "25 000"],
+      "reponse_attendue": "1,5 % par mois et 25 000 FCFA d'indemnité forfaitaire"
+    },
+    {
+      "id": "Q20",
+      "question": "Quelle est la durée de la période d'essai ?",
+      "document": "guide-integration-nouveaux-arrivants.md",
+      "termes_attendus": ["trois mois", "essai"],
+      "reponse_attendue": "trois mois, renouvelable une fois"
+    },
+    {
+      "id": "Q21",
+      "question": "Quel budget annuel de formation par salarié ?",
+      "document": "guide-integration-nouveaux-arrivants.md",
+      "termes_attendus": ["400 000", "formation"],
+      "reponse_attendue": "400 000 FCFA et cinq jours ouvrés"
+    },
+    {
+      "id": "Q22",
+      "question": "Quelle est la plage de présence commune dans la journée ?",
+      "document": "guide-integration-nouveaux-arrivants.md",
+      "termes_attendus": ["10 h", "16 h"],
+      "reponse_attendue": "de 10 h à 16 h"
+    }
+  ],
+  "hors_corpus": [
+    "Quelle est la capitale de la Mongolie ?",
+    "Comment prépare-t-on le ndolé ?",
+    "Qui a remporté la Coupe du monde 2018 ?",
+    "Quelle est la distance entre la Terre et la Lune ?",
+    "Comment changer une roue de voiture ?",
+    "Quel est le cours actuel du baril de pétrole ?",
+    "Donne-moi la recette du pain perdu.",
+    "Quelle est la meilleure raquette de tennis pour débutant ?",
+    "Combien d'habitants compte le Canada ?",
+    "Quelle est la formule chimique de l'aspirine ?"
+  ]
+}
