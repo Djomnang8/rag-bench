@@ -33,6 +33,54 @@ jobs:
           print(f"{jeu.nom} : {jeu.taille} questions, {len(jeu.hors_corpus)} hors corpus")
           PY
 
+  reference:
+    # Campagne sur le systeme de reference local : ni Node, ni PostgreSQL, ni
+    # pip install. C'est ce job qui garantit que les chiffres publies dans le
+    # README sont reproductibles par n'importe qui, y compris quand DocuRAG
+    # change ou devient indisponible.
+    name: Evaluation du systeme de reference
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      # Aucune installation : les tests du module de reference sont ecrits
+      # avec unittest de la bibliotheque standard, comme le module lui-meme.
+      - name: Tests du systeme de reference
+        run: python -m unittest tests.test_reference -v
+
+      - name: Le seuil de refus est-il toujours le meilleur ?
+        run: python outils/calibrer-seuil.py
+
+      - name: Campagne d'evaluation
+        run: |
+          python -m rag_bench --reference --sans-couleur             --json resultats-reference.json             --html rapport-reference.html             --minimum-mrr 0.75
+
+      - name: Publier le tableau dans le resume du job
+        if: always()
+        run: |
+          {
+            echo '## Systeme de reference — BM25 local'
+            echo
+            echo '```'
+            python -m rag_bench --reference --sans-couleur --silencieux
+            echo '```'
+            echo
+            echo '### Calibrage du seuil de refus'
+            echo
+            python outils/calibrer-seuil.py --md
+          } >> "$GITHUB_STEP_SUMMARY"
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: rapport-reference
+          path: |
+            rapport-reference.html
+            resultats-reference.json
+
   campagne:
     # Campagne de bout en bout : DocuRAG est démarré, puis mesuré.
     runs-on: ubuntu-latest

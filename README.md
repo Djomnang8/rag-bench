@@ -22,6 +22,14 @@ GitHub Actions
 
 ## Utilisation
 
+**Sans rien installer** — évalue le système de référence local :
+
+```bash
+python -m rag_bench --reference
+```
+
+**Sur DocuRAG** — demande PostgreSQL, pgvector et un serveur démarré :
+
 ```bash
 pip install -e .
 
@@ -33,11 +41,93 @@ rag-bench --minimum-mrr 0.80          # code de sortie 1 si la qualité régress
 
 | Option | Effet |
 |---|---|
+| `--reference` | Évalue le système de référence local, sans aucune installation |
 | `--jeu FICHIER` | Jeu d'évaluation (défaut : `jeux/evaluation-docurag.json`) |
 | `--api URL` | API à évaluer (défaut : `http://localhost:8300`) |
 | `--html FICHIER` | Rapport HTML autonome, thèmes clair et sombre |
 | `--json FICHIER` | Résultats exploitables par un autre outil |
 | `--minimum-mrr` | Seuil de non-régression, pour bloquer une CI |
+
+---
+
+## Reproduire les chiffres sans rien installer
+
+Un banc d'évaluation dont personne ne peut reproduire les résultats ne vaut rien.
+Jusqu'à cette version, `rag-bench` exigeait un DocuRAG en fonctionnement —
+PostgreSQL, pgvector, `npm install`, serveur démarré. Autrement dit : personne
+d'extérieur ne vérifiait jamais rien.
+
+```bash
+python -m rag_bench --reference
+```
+
+Une commande, aucune installation, aucun service. Le drapeau `--reference` évalue
+un **système RAG local** livré avec le banc : découpage par section, recherche
+BM25, seuil de refus, le tout en bibliothèque standard.
+
+### Ce que ça mesure vraiment
+
+| Configuration | R@1 | R@3 | MRR | Couv. | Ancr. | Refus |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| BM25, 1 passage | 73 % | 73 % | 0,727 | 70 % | 100 % | 90 % |
+| BM25, 3 passages | 73 % | 86 % | 0,795 | 70 % | 100 % | 90 % |
+| **BM25, 5 passages (défaut)** | **73 %** | **86 %** | **0,807** | **70 %** | **100 %** | **90 %** |
+| BM25, 10 passages | 73 % | 86 % | 0,819 | 70 % | 100 % | 90 % |
+| BM25, seuil de refus bas (2,0) | 73 % | 86 % | 0,807 | 70 % | 100 % | 60 % |
+| BM25, seuil de refus haut (5,0) | 73 % | 82 % | 0,773 | 70 % | 91 % | 100 % |
+
+Les deux dernières lignes portent l'essentiel : **monter le seuil de refus fait
+passer le refus correct de 60 % à 100 %, mais coûte du rappel** (R@3 : 86 % → 82 %)
+et de l'ancrage (100 % → 91 %). C'est l'arbitrage central d'un système RAG, et il
+n'a pas de bonne réponse dans l'absolu.
+
+### Le seuil de refus est calibré, pas choisi
+
+Un seuil écrit en dur sans justification est indéfendable. `outils/calibrer-seuil.py`
+balaie les valeurs et compte les bonnes décisions sur les 22 questions du corpus
+et les 10 questions hors corpus :
+
+| Seuil | Refus corrects | Silences à tort | Bon document | Bonnes décisions |
+| ---: | ---: | ---: | ---: | ---: |
+| 0.0 | 6/10 (60 %) | 0/22 (0 %) | 19/22 (86 %) | **25/32** |
+| 0.5 | 6/10 (60 %) | 0/22 (0 %) | 19/22 (86 %) | **25/32** |
+| 1.0 | 6/10 (60 %) | 0/22 (0 %) | 19/22 (86 %) | **25/32** |
+| 1.5 | 6/10 (60 %) | 0/22 (0 %) | 19/22 (86 %) | **25/32** |
+| 2.0 | 6/10 (60 %) | 0/22 (0 %) | 19/22 (86 %) | **25/32** |
+| 2.2 | 6/10 (60 %) | 0/22 (0 %) | 19/22 (86 %) | **25/32** |
+| 2.5 | 6/10 (60 %) | 0/22 (0 %) | 19/22 (86 %) | **25/32** |
+| 3.0 | 8/10 (80 %) | 0/22 (0 %) | 19/22 (86 %) | **27/32** |
+| 3.5 | 9/10 (90 %) | 0/22 (0 %) | 19/22 (86 %) | **28/32** **←** |
+| 4.0 | 9/10 (90 %) | 1/22 (5 %) | 19/22 (86 %) | **28/32** |
+| 5.0 | 10/10 (100 %) | 2/22 (9 %) | 18/22 (82 %) | **28/32** |
+| 6.0 | 10/10 (100 %) | 4/22 (18 %) | 17/22 (77 %) | **27/32** |
+| 8.0 | 10/10 (100 %) | 7/22 (32 %) | 14/22 (64 %) | **24/32** |
+
+**La première version posait 2,2 sans justification. L'outil a montré que c'était
+un mauvais choix** — 25 bonnes décisions contre 28 à 3,5.
+
+À nombre égal de bonnes décisions (3,5 et 5,0 font toutes deux 28/32), on retient
+le seuil le plus bas : un **silence à tort** coûte plus cher qu'un refus manqué.
+L'utilisateur qui n'obtient pas de réponse à une question légitime abandonne
+l'outil ; celui qui obtient une réponse hors sujet la corrige.
+
+### Une référence, pas un concurrent
+
+Ce système n'a ni embeddings, ni compréhension sémantique, ni génération : il
+retrouve des passages et les restitue. C'est ce qui en fait une référence
+honnête — il représente **le minimum atteignable sans modèle**.
+
+C'est aussi ce qui donne un sens aux chiffres de DocuRAG. Un MRR de 0,82 ne veut
+rien dire isolément ; comparé à 0,807 obtenu par un BM25 de 200 lignes, il devient
+une question : la recherche hybride justifie-t-elle PostgreSQL, pgvector et un
+modèle d'embeddings ?
+
+Le banc ne répond pas à cette question. Il la rend posable.
+
+> **Il refuse de simuler ce qu'il ne sait pas faire.** Demander au système de
+> référence un canal vectoriel lève une exception au lieu de renvoyer un résultat
+> lexical déguisé. Six lignes de comparaison identiques présentées comme un
+> résultat, c'est un rapport d'évaluation qui ment.
 
 ---
 
@@ -173,10 +263,14 @@ Une régression de qualité fait échouer la CI, au même titre qu'un test cass�
 rag_bench/
   jeu.py           chargement strict du jeu d'évaluation
   client.py        client HTTP de l'API évaluée, configurations
+  reference.py     système RAG local BM25 — rend les chiffres reproductibles
   metriques.py     R@k, MRR, couverture, ancrage, centiles
   experience.py    grille de configurations, exécution, agrégation
   rapport.py       console, JSON, rapport HTML autonome
   cli.py           ligne de commande et code de sortie
-jeux/              jeu d'évaluation DocuRAG
-tests/             31 tests hors ligne
+corpus/            les 6 documents évalués, copiés depuis DocuRAG (voir PROVENANCE.md)
+jeux/              jeu d'évaluation : 22 questions, 10 hors corpus
+outils/
+  calibrer-seuil.py  balaie les seuils de refus et montre l'arbitrage
+tests/             45 fonctions de test hors ligne, dont 17 en unittest pur (zéro dépendance)
 ```

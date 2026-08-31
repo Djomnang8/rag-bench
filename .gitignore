@@ -14,3 +14,7 @@ resultats.json
 
 .idea/
 .vscode/
+
+# Artefacts de campagne, regeneres a chaque execution
+resultats-reference.json
+rapport-reference.html

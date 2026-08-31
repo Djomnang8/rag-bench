@@ -35,6 +35,15 @@ def construire_analyseur() -> argparse.ArgumentParser:
     analyseur.add_argument(
         "--api", default="http://localhost:8300", help="URL de l'API DocuRAG"
     )
+    analyseur.add_argument(
+        "--reference",
+        action="store_true",
+        help=(
+            "Evalue le systeme de reference local (BM25, bibliotheque standard) "
+            "au lieu de DocuRAG. Ne demande aucune installation : c'est ce qui rend "
+            "les chiffres publies reproductibles par n'importe qui."
+        ),
+    )
     analyseur.add_argument("--json", metavar="FICHIER", help="Ecrit les resultats en JSON")
     analyseur.add_argument("--html", metavar="FICHIER", help="Ecrit un rapport HTML autonome")
     analyseur.add_argument(
@@ -59,19 +68,41 @@ def main(arguments: list[str] | None = None) -> int:
         print(f"Jeu d'evaluation inutilisable : {erreur}", file=sys.stderr)
         return 2
 
-    client = ClientDocuRag(options.api)
-    try:
-        sante = client.sante()
-    except ApiIndisponible as erreur:
-        print(f"{erreur}\nLancez DocuRAG : cd serveur && npm run dev", file=sys.stderr)
-        return 2
+    if options.reference:
+        # Le systeme de reference tourne en local, sans rien installer. C'est ce
+        # qui permet a n'importe qui de reproduire les chiffres publies.
+        from rag_bench.reference import GRILLE_REFERENCE, SystemeReference
 
-    total = (len(jeu.questions) + len(jeu.hors_corpus)) * len(GRILLE_PAR_DEFAUT)
+        client = SystemeReference()
+        sante = client.sante()
+        # Grille dediee : un systeme lexical ne peut pas faire varier le canal.
+        # Lui appliquer la grille de DocuRAG produirait six lignes identiques
+        # presentees comme une comparaison.
+        grille = GRILLE_REFERENCE
+    else:
+        grille = GRILLE_PAR_DEFAUT
+        client = ClientDocuRag(options.api)
+        try:
+            sante = client.sante()
+        except ApiIndisponible as erreur:
+            print(
+                f"{erreur}\nLancez DocuRAG : cd serveur && npm run dev\n"
+                f"Ou evaluez la reference locale, sans rien installer : "
+                f"python -m rag_bench --reference",
+                file=sys.stderr,
+            )
+            return 2
+
+    total = (len(jeu.questions) + len(jeu.hors_corpus)) * len(grille)
     if not options.silencieux:
         print(f"Jeu     : {jeu.nom} — {jeu.taille} questions, {len(jeu.hors_corpus)} hors corpus")
-        print(f"Systeme : {options.api} — {sante.get('passagesIndexes')} passages, "
-              f"stockage {sante.get('stockage')}, generation {sante.get('fournisseur')}")
-        print(f"Campagne: {len(GRILLE_PAR_DEFAUT)} configurations, {total} appels\n")
+        if options.reference:
+            print(f"Systeme : reference locale BM25 — {sante.get('passages')} passages, "
+                  f"{sante.get('documents')} documents, aucune dependance")
+        else:
+            print(f"Systeme : {options.api} — {sante.get('passagesIndexes')} passages, "
+                  f"stockage {sante.get('stockage')}, generation {sante.get('fournisseur')}")
+        print(f"Campagne: {len(grille)} configurations, {total} appels\n")
 
     avancement = {"fait": 0}
 
@@ -81,7 +112,7 @@ def main(arguments: list[str] | None = None) -> int:
             print(f"\r  {avancement['fait']}/{total} appels", end="", flush=True)
 
     try:
-        resultats = campagne(client, jeu, sur_progression=progresser)
+        resultats = campagne(client, jeu, grille=grille, sur_progression=progresser)
     except ApiIndisponible as erreur:
         print(f"\n{erreur}", file=sys.stderr)
         return 2
