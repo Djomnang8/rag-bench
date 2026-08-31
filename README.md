@@ -10,7 +10,7 @@ GitHub Actions
 
 **Rôle** : conception et développement (projet personnel) — Emmanuella Joyce DJOMNANG
 
-![Rapport HTML](docs/02-rapport-html.png)
+![Rapport HTML autonome de rag-bench : un tableau comparant les configurations evaluees, avec pour chacune le rappel, le MRR, la couverture, l'ancrage, le taux de refus et la latence, dans un theme sombre.](docs/02-rapport-html.png)
 
 > **Zéro dépendance, zéro euro.** `urllib`, `json`, `unicodedata` : tout vient
 > de la bibliothèque standard. Aucune API payante n'est appelée — ni pour le
@@ -81,7 +81,22 @@ passer le refus correct de 60 % à 100 %, mais coûte du rappel** (R@3 : 86 % �
 et de l'ancrage (100 % → 91 %). C'est l'arbitrage central d'un système RAG, et il
 n'a pas de bonne réponse dans l'absolu.
 
+### Ce que donne la campagne
+
+![Sortie de la campagne d'évaluation : un tableau des six configurations du système de référence, avec pour chacune le rappel au rang 1 et 3, le MRR, la couverture des termes, l'ancrage, le taux de refus et la latence médiane.](docs/03-systeme-reference.png)
+
+Six configurations, une seule commande, aucune installation. Les deux dernières
+lignes portent l'essentiel : **monter le seuil de refus fait passer le refus
+correct de 60 % à 100 %, mais coûte du rappel et de l'ancrage**.
+
 ### Le seuil de refus est calibré, pas choisi
+
+![Sortie de l'outil de calibrage : pour treize valeurs de seuil, le nombre de refus corrects, de silences à tort, de bons documents retrouvés et le total des bonnes décisions. Le seuil 3,5 est marqué comme meilleur compromis avec 28 bonnes décisions sur 32.](docs/04-calibrage-seuil.png)
+
+L'outil balaie les seuils et compte les bonnes décisions. **La première version
+posait 2,2 sans justification — l'outil a montré que c'était un mauvais choix**,
+25 bonnes décisions contre 28 à 3,5.
+
 
 Un seuil écrit en dur sans justification est indéfendable. `outils/calibrer-seuil.py`
 balaie les valeurs et compte les bonnes décisions sur les 22 questions du corpus
@@ -175,7 +190,7 @@ question de confiance.
 
 22 questions notées, 10 questions hors corpus, 6 configurations, 192 appels.
 
-![Campagne en console](docs/01-campagne-console.png)
+![Sortie console d'une campagne rag-bench : la ligne de description du jeu et du systeme evalue, la progression des appels, puis le tableau des configurations avec leurs metriques.](docs/01-campagne-console.png)
 
 Trois conclusions, dont deux qui n'étaient pas celles attendues.
 
